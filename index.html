@@ -1,0 +1,49 @@
+// Tempel URL Web App Google Apps Script Anda di dalam tanda kutip:
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTJSCdRDRgTWHE2IovSpzegmzl2Wn9cZEnBxbtU0NzThrF5_XAe_MGQJ7XLlvFq-MyVA/exec";
+
+// Fungsi mengirim hasil ujian siswa otomatis ke Google Sheets saat selesai
+async function syncResultToGoogleSheets(resultObj) {
+  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PASTE_URL")) return;
+  try {
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors", // Menghindari blokir CORS browser
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(resultObj)
+    });
+  } catch (err) {
+    console.error("Gagal mengirim ke Google Sheets:", err);
+  }
+}
+
+// Fungsi mengambil data terbaru seluruh siswa dari Google Sheets untuk Dasbor Guru
+async function fetchAllResultsFromSheets() {
+  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PASTE_URL")) return null;
+  try {
+    const response = await fetch(GOOGLE_SCRIPT_URL);
+    const json = await response.json();
+    if (json.status === "success") {
+      // Ubah array menjadi object dengan key NISN agar cocok dengan format aplikasi
+      const mapped = {};
+      json.data.forEach(item => {
+        mapped[item.nisn] = item;
+      });
+      return mapped;
+    }
+  } catch (err) {
+    console.error("Gagal memuat data dari Google Sheets:", err);
+  }
+  return null;
+}
+
+// Fungsi menghapus data di Google Sheets saat Guru klik Reset
+async function resetStudentInSheets(nisn = null) {
+  if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PASTE_URL")) return;
+  const payload = nisn ? { action: "delete", nisn: nisn } : { action: "deleteAll" };
+  await fetch(GOOGLE_SCRIPT_URL, {
+    method: "POST",
+    mode: "no-cors",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload)
+  });
+}
