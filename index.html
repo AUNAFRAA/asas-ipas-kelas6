@@ -1,13 +1,164 @@
-// Tempel URL Web App Google Apps Script Anda di dalam tanda kutip:
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ASAS 1 IPAS Kelas 6 - CBT Online</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: linear-gradient(135deg, #0d9488 0%, #14b8a6 50%, #0f766e 100%);
+      min-height: 100vh;
+    }
+    .tosca-pattern {
+      background-color: #0d9488;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.14) 1.5px, transparent 1.5px);
+      background-size: 24px 24px;
+    }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f0fdfa; }
+    ::-webkit-scrollbar-thumb { background: #14b8a6; border-radius: 9999px; }
+  </style>
+</head>
+<body class="tosca-pattern text-slate-800 antialiased selection:bg-teal-200 selection:text-teal-900">
+
+<div id="app"></div>
+
+<script>
+// ============================================================================
+// KONFIGURASI GOOGLE SHEETS (URL ANDA SUDAH TERPASANG OTOMATIS)
+// ============================================================================
 const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyTJSCdRDRgTWHE2IovSpzegmzl2Wn9cZEnBxbtU0NzThrF5_XAe_MGQJ7XLlvFq-MyVA/exec";
 
-// Fungsi mengirim hasil ujian siswa otomatis ke Google Sheets saat selesai
+// ============================================================================
+// DATA 49 SISWA KELAS 6A & 6B
+// ============================================================================
+const STUDENTS_DATA = [
+  { no: 1, nama: "ABIYAN JUNIO PRATAMA", nisn: "0143809932", kelas: "6A" },
+  { no: 2, nama: "ADLIMATIN SYAH", nisn: "3155318564", kelas: "6A" },
+  { no: 3, nama: "ADRIELL ADRIAN FIDELIS", nisn: "0144142631", kelas: "6A" },
+  { no: 4, nama: "AINUN AL FAROH PUTRI", nisn: "0147288998", kelas: "6A" },
+  { no: 5, nama: "AKMAL AL ATTAR", nisn: "0141868370", kelas: "6A" },
+  { no: 6, nama: "ALIFIA PUTRI DWI ANDINI", nisn: "0145250297", kelas: "6A" },
+  { no: 7, nama: "ANGGUN SEPTIANA", nisn: "3142982102", kelas: "6A" },
+  { no: 8, nama: "AQHILLA SUCI NUR PRIYANTO", nisn: "0142379264", kelas: "6A" },
+  { no: 9, nama: "ASKA NUR FAIZAL", nisn: "0143001379", kelas: "6A" },
+  { no: 10, nama: "AUFAA DHIRGHAAM KHAAZIN FIBERT", nisn: "0146725971", kelas: "6A" },
+  { no: 11, nama: "DELIMA SANDRA KIRANA", nisn: "0148381332", kelas: "6A" },
+  { no: 12, nama: "ELSYA SAFIRA", nisn: "3152749089", kelas: "6A" },
+  { no: 13, nama: "FARIS DZULKHAIRIL ARDIANTO", nisn: "0144478011", kelas: "6A" },
+  { no: 14, nama: "GILANG FIRDAUS AHZA FAIRUZT", nisn: "0148968552", kelas: "6A" },
+  { no: 15, nama: "HUZNAYA NADHIFA KHAIRUNNISA", nisn: "0155472221", kelas: "6A" },
+  { no: 16, nama: "JAVIER TAUFIQUL HAKIM", nisn: "3147014327", kelas: "6A" },
+  { no: 17, nama: "KINAR AYU RAHMAWATI", nisn: "0149454863", kelas: "6A" },
+  { no: 18, nama: "LAREINA KAYLA MAZHETHA", nisn: "0148700414", kelas: "6A" },
+  { no: 19, nama: "MAULANA PUTRA MUHADI", nisn: "3149063896", kelas: "6A" },
+  { no: 20, nama: "MUHAMMAD YUSUF ANNASHIR ABDILLAH", nisn: "0145727713", kelas: "6A" },
+  { no: 21, nama: "NABILA ULFATUN NISA", nisn: "0143739703", kelas: "6A" },
+  { no: 22, nama: "NEYLA ANINDYA PUTRI", nisn: "3156472698", kelas: "6A" },
+  { no: 23, nama: "YONI BONDAN BARATHA", nisn: "0143807552", kelas: "6A" },
+  { no: 24, nama: "ZAKIRA NURI MAULIDA", nisn: "3157504236", kelas: "6A" },
+  { no: 25, nama: "ADELIA EKA FEBRINA", nisn: "0154918176", kelas: "6B" },
+  { no: 26, nama: "ADITYA REIHAN AINNURACHMAN", nisn: "0141169039", kelas: "6B" },
+  { no: 27, nama: "AHMAD BARLIAN", nisn: "3156425528", kelas: "6B" },
+  { no: 28, nama: "AINUN MAULIDA", nisn: "0146940884", kelas: "6B" },
+  { no: 29, nama: "ALLYSA AS SYAFA", nisn: "0145342489", kelas: "6B" },
+  { no: 30, nama: "ALVARO TRISTAN HERTAMI", nisn: "0148924254", kelas: "6B" },
+  { no: 31, nama: "ARKA DESWA APRILIO", nisn: "0144998114", kelas: "6B" },
+  { no: 32, nama: "AULIA NUR IZZATUN NISA", nisn: "0146708673", kelas: "6B" },
+  { no: 33, nama: "BHILAL AFIF BAIHAQI", nisn: "03146025500", kelas: "6B" },
+  { no: 34, nama: "BIMASYAH PUTRA", nisn: "0141167192", kelas: "6B" },
+  { no: 35, nama: "CALISTA HARZNA SETIA PURNAMA", nisn: "0148397562", kelas: "6B" },
+  { no: 36, nama: "DIAMONEY RENATA NATASA", nisn: "0143377342", kelas: "6B" },
+  { no: 37, nama: "FAHRI ADHYASTHA ABRISAMUDE", nisn: "0143133337", kelas: "6B" },
+  { no: 38, nama: "FARHAN MULYA NUGRAHA", nisn: "0153306136", kelas: "6B" },
+  { no: 39, nama: "FAUZI NAUFAL RAMADHAN", nisn: "0141686453", kelas: "6B" },
+  { no: 40, nama: "IRFAN AHMAD", nisn: "03149833925", kelas: "6B" },
+  { no: 41, nama: "KAYYIZA LA LUBNA AUREULISDA", nisn: "0143410416", kelas: "6B" },
+  { no: 42, nama: "KEVIN STIVEN BRILYAN", nisn: "0146030658", kelas: "6B" },
+  { no: 43, nama: "MUHAMMAD FATHAN AL DINO", nisn: "0143448381", kelas: "6B" },
+  { no: 44, nama: "NINDYA AYU PRAMESWARI", nisn: "0151989845", kelas: "6B" },
+  { no: 45, nama: "RAMDHAN CANDRA PERMANA", nisn: "0147766655", kelas: "6B" },
+  { no: 46, nama: "RARAS JIWO SEKARRINI", nisn: "0148963147", kelas: "6B" },
+  { no: 47, nama: "VERA DWI ANGGRAENI", nisn: "0145095645", kelas: "6B" },
+  { no: 48, nama: "WIDI AYU KAYLA RAMADHANI", nisn: "0147146304", kelas: "6B" },
+  { no: 49, nama: "ZORA RASYUQA RIDWANA RIFIAH", nisn: "0148692324", kelas: "6B" }
+];
+
+// ============================================================================
+// BANK 45 SOAL ASAS 1 IPAS, KUNCI JAWABAN & BOBOT PENILAIAN (MAKS 100)
+// ============================================================================
+const QUESTIONS = [
+  { no: 1, type: "single", topic: "Organ Gerak", text: "Hubungan antar tulang yang memungkinkan terjadinya gerakan disebut...", options: { A: "Rangka", B: "Sendi", C: "Otot", D: "Ligamen" }, key: "B", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 2, type: "single", topic: "Organ Gerak", text: "Sendi yang memungkinkan gerakan ke segala arah (seperti sendi antara gelang panggul dan tulang paha) adalah...", options: { A: "Sendi engsel", B: "Sendi peluru", C: "Sendi putar", D: "Sendi pelana" }, key: "B", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 3, type: "single", topic: "Organ Gerak", text: "Jenis otot yang bekerja di luar kesadaran kita (involunter) dan terdapat pada organ pencernaan adalah...", options: { A: "Otot lurik", B: "Otot rangka", C: "Otot polos", D: "Otot jantung dan lurik" }, key: "C", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 4, type: "single", topic: "Perjuangan RI", text: "Bangsa Eropa pertama yang datang ke Indonesia dan memonopoli perdagangan rempah-rempah di Maluku adalah...", options: { A: "Belanda", B: "Inggris", C: "Portugis", D: "Spanyol" }, key: "C", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 5, type: "single", topic: "Perjuangan RI", text: "Sistem tanam paksa (cultuurstelsel) yang sangat menyengsarakan rakyat Indonesia pada masa penjajahan Belanda dicetuskan oleh...", options: { A: "Herman Willem Daendels", B: "J.P. Coen", C: "Johannes van den Bosch", D: "Thomas Stamford Raffles" }, key: "C", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 6, type: "single", topic: "Perjuangan RI", text: "Perlawanan rakyat Sumatera Barat terhadap penjajahan Belanda yang dipimpin oleh seorang ulama terkenal bernama Tuanku Imam Bonjol dikenal dengan nama...", options: { A: "Perang Diponegoro", B: "Perang Padri", C: "Perang Banjar", D: "Perang Aceh" }, key: "B", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 7, type: "single", topic: "Perjuangan RI", text: "Pemerintah kolonial Jepang masuk ke Indonesia dengan semboyan yang menarik simpati rakyat, yaitu...", options: { A: "3A (Nippon Cahaya Asia, Nippon Pelindung Asia, Nippon Pemimpin Asia)", B: "Gospel, Gold, and Glory", C: "Divide et Impera", D: "Bhinneka Tunggal Ika" }, key: "A", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 8, type: "single", topic: "Perjuangan RI", text: "Sistem kerja paksa tanpa upah pada masa pendudukan Jepang disebut...", options: { A: "Cultuurstelsel", B: "Landrente", C: "Romusha", D: "Kerja rodi" }, key: "C", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 9, type: "single", topic: "Perjuangan RI", text: "Peristiwa penculikan Ir. Soekarno dan Drs. Moh. Hatta ke Rengasdengklok oleh para pemuda bertujuan untuk...", options: { A: "Menghindari pengaruh dan tekanan dari pihak Jepang", B: "Meminta mereka segera menyerah kepada Sekutu", C: "Mengadakan perundingan rahasia dengan Belanda", D: "Melantik presiden baru di luar Jakarta" }, key: "A", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 10, type: "single", topic: "Perjuangan RI", text: "Pertempuran sengit yang terjadi di Surabaya pada tanggal 10 November 1945 dipicu oleh tewasnya perwira Inggris, yaitu...", options: { A: "Jenderal Mallaby", B: "Brigadir A.W.S. Mallaby", C: "Jenderal MacArthur", D: "Letjen Spoor" }, key: "B", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 11, type: "single", topic: "Perjuangan RI", text: "Perjanjian antara Indonesia dan Belanda yang ditandatangani di atas geladak kapal perang Amerika Serikat (USS Renville) adalah...", options: { A: "Perjanjian Linggarjati", B: "Perjanjian Renville", C: "Perjanjian Roem-Royen", D: "Konferensi Meja Bundar" }, key: "B", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 12, type: "single", topic: "Perjuangan RI", text: "Pengakuan kedaulatan Republik Indonesia oleh Belanda sebagai negara RIS (Republik Indonesia Serikat) dihasilkan melalui perundingan...", options: { A: "Perjanjian Linggarjati", B: "Perjanjian Renville", C: "Perjanjian Roem-Royen", D: "Konferensi Meja Bundar (KMB)" }, key: "D", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 13, type: "single", topic: "Benua Dunia", text: "Benua terkecil di dunia yang terletak di belahan bumi selatan adalah...", options: { A: "Afrika", B: "Antartika", C: "Australia", D: "Eropa" }, key: "C", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 14, type: "single", topic: "Benua Dunia", text: "Benua terluas di permukaan bumi adalah...", options: { A: "Asia", B: "Amerika", C: "Afrika", D: "Eropa" }, key: "A", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 15, type: "single", topic: "Benua Dunia", text: "Bangunan megah berupa tembok pertahanan kuno yang masuk dalam keajaiban dunia dan terletak di negara Tiongkok adalah...", options: { A: "Taj Mahal", B: "Colosseum", C: "Tembok Besar Tiongkok (Great Wall)", D: "Piramida Giza" }, key: "C", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 16, type: "single", topic: "Benua Dunia", text: "Kompleks candi Buddha terbesar di dunia yang terletak di Indonesia dan menjadi salah satu keajaiban dunia adalah...", options: { A: "Candi Prambanan", B: "Candi Borobudur", C: "Candi Mendut", D: "Candi Penataran" }, key: "B", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 17, type: "single", topic: "Benua Dunia", text: "ASEAN (Association of Southeast Asian Nations) didirikan pada tanggal 8 Agustus 1967 berdasarkan...", options: { A: "Deklarasi Bangkok", B: "Deklarasi Kuala Lumpur", C: "Piagam Jakarta", D: "Perjanjian Bali" }, key: "A", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 18, type: "single", topic: "Benua Dunia", text: "Lima negara pelopor (pendiri) berdirinya ASEAN adalah...", options: { A: "Indonesia, Malaysia, Singapura, Thailand, Filipina", B: "Indonesia, Malaysia, Brunei Darussalam, Vietnam, Laos", C: "Indonesia, Thailand, Myanmar, Kamboja, Filipina", D: "Singapura, Malaysia, Filipina, Vietnam, Timor Leste" }, key: "A", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 19, type: "single", topic: "Benua Dunia", text: "Bentuk kerjasama ASEAN di bidang ekonomi antara lain ditandai dengan...", options: { A: "Penyelenggaraan Pesta Olahraga SEA Games", B: "Pembentukan Kawasan Perdagangan Bebas (AFTA)", C: "Pertukaran pelajar antar negara anggota", D: "Perjanjian zona bebas senjata nuklir" }, key: "B", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 20, type: "single", topic: "Benua Dunia", text: "Contoh kerjasama Indonesia dengan negara-negara ASEAN dalam bidang sosial budaya adalah...", options: { A: "Pendirian pabrik pupuk urea di Aceh", B: "Mengadakan festival film dan kebudayaan ASEAN", C: "Mengirimkan pasukan perdamaian", D: "Menandatangani traktat persahabatan" }, key: "B", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 21, type: "single", topic: "Benua Dunia", text: "Hubungan kerjasama antar negara sangat penting karena...", options: { A: "Setiap negara dapat memenuhi semua kebutuhannya sendiri tanpa bantuan", B: "Tidak ada negara yang dapat hidup mandiri tanpa bantuan negara lain", C: "Mengurangi rasa persaudaraan antar bangsa", D: "Membatasi kemajuan teknologi suatu negara" }, key: "B", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 22, type: "single", topic: "Benua Dunia", text: "Kegiatan mengirim atau menjual barang buatan dalam negeri ke luar negeri disebut...", options: { A: "Impor", B: "Ekspor", C: "Barter", D: "Distribusi" }, key: "B", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 23, type: "single", topic: "Benua Dunia", text: "Pelaku atau pihak yang mendatangkan barang dari luar negeri ke dalam negeri disebut...", options: { A: "Eksportir", B: "Importir", C: "Produsen", D: "Distributor" }, key: "B", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 24, type: "single", topic: "Benua Dunia", text: "Komoditas ekspor non-migas andalan Indonesia ke pasar internasional meliputi...", options: { A: "Minyak bumi dan gas alam", B: "Minyak kelapa sawit (CPO), kopi, dan tekstil", C: "Mesin berat dan pesawat terbang", D: "Komputer dan alat elektronik canggih" }, key: "B", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 25, type: "single", topic: "Benua Dunia", text: "Alasan utama suatu negara melakukan impor barang dari negara lain adalah…", options: { A: "Negara tersebut tidak dapat memproduksi barang itu di dalam negeri", B: "Ingin membuang kelebihan uang negara", C: "Barang buatan dalam negeri tidak disukai sama sekali", D: "Agar penduduknya tidak perlu bekerja keras" }, key: "A", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 26, type: "single", topic: "Organ Gerak", text: "Sendi yang gerakannya hanya satu arah seperti pada siku lutut disebut...", options: { A: "Sendi peluru", B: "Sendi engsel", C: "Sendi putar", D: "Sendi geser" }, key: "B", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 27, type: "single", topic: "Perjuangan RI", text: "Pahlawan nasional asal Aceh yang memimpin perlawanan sengit terhadap Belanda dan wafat di medan perang adalah...", options: { A: "Pangeran Diponegoro", B: "Sultan Hasanuddin", C: "Cut Nyak Dien", D: "Pattimura" }, key: "C", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 28, type: "single", topic: "Perjuangan RI", text: "Teks Proklamasi Kemerdekaan Republik Indonesia dibacakan di Jalan Pegangsaan Timur No. 56, Jakarta pada tanggal...", options: { A: "17 Agustus 1945", B: "18 Agustus 1945", C: "1 Juni 1945", D: "28 Oktober 1928" }, key: "A", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 29, type: "single", topic: "Benua Dunia", text: "Benua hitam adalah sebutan populer untuk benua...", options: { A: "Asia", B: "Australia", C: "Afrika", D: "Amerika" }, key: "C", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 30, type: "single", topic: "Benua Dunia", text: "Negara anggota ASEAN yang wilayahnya berbentuk kepulauan dan berbatasan darat dengan Malaysia di Pulau Kalimantan adalah...", options: { A: "Malaysia", B: "Singapura", C: "Thailand", D: "Kamboja" }, key: "A", ptsCorrect: 2, ptsWrong: 0 },
+  { no: 31, type: "single", topic: "Organ Gerak", text: "Perhatikan ilustrasi berikut!\nSeorang atlet angkat besi mampu mengangkat beban ratusan kilogram dengan posisi kaki dan tangan yang kokoh. Namun, setelah berlatih terus-menerus tanpa istirahat yang cukup, ia merasakan nyeri hebat dan kram pada otot lengannya.\n\nBerdasarkan kasus tersebut, pernyataan yang paling tepat mengenai kerja sama sistem gerak tubuh atlet adalah...", options: { A: "Tulang bekerja sendiri menahan beban berat tanpa bantuan otot maupun sendi.", B: "Otot mengalami kelelahan akibat penumpukan asam laktat karena kontraksi yang terus-menerus melebihi batas elastisitasnya.", C: "Sendi peluru pada siku mengalami pergeseran fungsi menjadi sendi geser karena beban yang terlalu berat.", D: "Tulang lengan mengalami patah mikro karena sifatnya yang kaku dan tidak dapat digerakkan bersamaan dengan sendi engsel." }, key: "B", ptsCorrect: 2.5, ptsWrong: 0 },
+  { no: 32, type: "single", topic: "Perjuangan RI", text: "Perhatikan wacana berikut!\nPada masa penjajahan Belanda, penerapan sistem tanam paksa (Cultuurstelsel) mengharuskan petani menyediakan sebagian tanahnya untuk ditanami tanaman ekspor. Hal ini menyebabkan banyak lahan pertanian padi terbengkalai, sehingga rakyat mengalami kelaparan hebat dan wabah penyakit di berbagai daerah.\n\nDitinjau dari sudut pandang ekonomi dan kemanusiaan, dampak utama kebijakan tersebut bagi rakyat Indonesia adalah...", options: { A: "Meningkatnya kesejahteraan petani karena mahalnya harga rempah-rempah di pasaran dunia.", B: "Terjadinya perpindahan penduduk secara besar-besaran ke perkotaan untuk mendirikan pabrik modern.", C: "Hancurnya ketahanan pangan lokal yang berujung pada penderitaan fisik, kelaparan, dan kemiskinan struktural.", D: "Munculnya kerja sama yang adil antara pemerintah kolonial dan para penguasa lokal di nusantara." }, key: "C", ptsCorrect: 2.5, ptsWrong: 0 },
+  { no: 33, type: "single", topic: "Perjuangan RI", text: "Perhatikan strategi perlawanan bangsa Indonesia berikut!\nSebelum tahun 1908, perlawanan terhadap penjajah Belanda di berbagai daerah (seperti Perang Diponegoro, Perang Padri, dan perlawanan Sultan Hasanuddin) mengalami kegagalan dan berhasil dipadamkan satu per satu oleh Belanda.\n\nFaktor utama yang menyebabkan kegagalan perlawanan pada masa tersebut dibandingkan dengan perjuangan setelah tahun 1908 adalah…", options: { A: "Senjata yang digunakan oleh pasukan kolonial Belanda sudah menggunakan nuklir.", B: "Perlawanan masih bersifat kedaerahan, belum ada persatuan nasional, dan mudah diadu domba (divide et impera).", C: "Pemimpin perjuangan tidak memiliki strategi militer sama sekali di medan perang.", D: "Rakyat Indonesia mendukung penuh kebijakan monopoli perdagangan yang diterapkan Belanda." }, key: "B", ptsCorrect: 2.5, ptsWrong: 0 },
+  { no: 34, type: "single", topic: "Perjuangan RI", text: "Analisislah strategi Jepang berikut!\nSaat menduduki Indonesia, Jepang membentuk berbagai organisasi massa seperti Putera (Pusat Tenaga Rakyat) dan memperbolehkan penggunaan bahasa Indonesia, namun di balik itu Jepang mengerahkan tenaga rakyat secara paksa melalui Romusha.\n\nTujuan utama Jepang bersikap seolah-olah menjadi \"saudara tua\" pelindung bangsa Asia di awal kedatangannya adalah...", options: { A: "Mempersiapkan kemerdekaan Indonesia secara tulus tanpa syarat apapun.", B: "Mengambil hati rakyat agar bersedia membantu kepentingan perang Jepang melawan Sekutu secara sukarela dan tanpa perlawanan.", C: "Menjadikan Indonesia sebagai pusat kebudayaan internasional di Asia Tenggara.", D: "Mengajarkan sistem demokrasi modern kepada para pemuda Indonesia." }, key: "B", ptsCorrect: 2.5, ptsWrong: 0 },
+  { no: 35, type: "single", topic: "Perjuangan RI", text: "Perhatikan rangkaian peristiwa berikut!\nPada tanggal 16 Agustus 1945: Para pemuda mengamankan Ir. Soekarno dan Drs. Moh. Hatta ke Rengasdengklok. Tanggal 17 Agustus 1945: Proklamasi Kemerdekaan Indonesia dikumandangkan di Jakarta.\n\nHubungan sebab-akibat (kausalitas) yang paling tepat antara peristiwa Rengasdengklok dengan terlaksananya Proklamasi Kemerdekaan adalah...", options: { A: "Peristiwa Rengasdengklok menunda kemerdekaan Indonesia karena terjadi pertempuran hebat antara pemuda dan golongan tua.", B: "Penculikan tersebut memaksa golongan tua untuk segera memutuskan hubungan diplomatik dengan Jepang dan mempercepat proklamasi tanpa campur tangan Jepang.", C: "Ir. Soekarno dan Moh. Hatta menyerah kepada golongan muda untuk mengubah dasar negara Indonesia.", D: "Peristiwa tersebut membuktikan bahwa para pemuda ingin mendirikan negara sendiri terlepas dari kepemimpinan Soekarno-Hatta." }, key: "B", ptsCorrect: 2.5, ptsWrong: 0 },
+  { no: 36, type: "single", topic: "Benua Dunia", text: "Perhatikan letak geografis dan karakteristik wilayah berikut!\nBenua Afrika dilalui oleh garis khatulistiwa dan sebagian besar wilayahnya berupa gurun terluas di dunia (Gurun Sahara), serta memiliki keanekaragaman flora dan fauna sabana yang kaya.\n\nDampak dari letak astronomis dan geografis tersebut terhadap kehidupan di Benua Afrika adalah...", options: { A: "Sebagian besar wilayahnya mengalami musim dingin bersalju sepanjang tahun.", B: "Memiliki iklim tropis dan kering di sebagian besar wilayahnya yang memengaruhi pola vegetasi dan adaptasi penduduk.", C: "Menjadi benua dengan tingkat curah hujan tertinggi dan terbasah di seluruh permukaan bumi.", D: "Tidak memiliki sumber daya alam tambang karena tertutup lapisan es abadi." }, key: "B", ptsCorrect: 2.5, ptsWrong: 0 },
+  { no: 37, type: "single", topic: "Benua Dunia", text: "Perhatikan fakta sejarah mengenai bangunan keajaiban dunia berikut!\nCandi Borobudur di Indonesia dan Colosseum di Italia adalah dua mahakarya arsitektur masa lalu yang menjadi keajaiban dunia. Meskipun memiliki fungsi religius dan budaya yang berbeda, keduanya sama-sama menunjukkan kemajuan tinggi peradaban manusia pada masanya.\n\nNilai esensial yang dapat dipelajari dari pelestarian bangunan keajaiban dunia tersebut bagi generasi masa kini adalah...", options: { A: "Bukti bahwa nenek moyang kita hidup bermewah-mewah tanpa memikirkan masa depan.", B: "Simbol identitas budaya, kejeniusan teknik sipil masa lalu, serta aset penting yang harus dilindungi karena memiliki nilai sejarah universal.", C: "Tempat wisata komersial semata untuk mencari keuntungan finansial negara tanpa aturan pelestarian.", D: "Bangunan kuno yang sudah tidak memiliki fungsi edukasi apa pun bagi perkembangan ilmu pengetahuan modern." }, key: "B", ptsCorrect: 2.5, ptsWrong: 0 },
+  { no: 38, type: "single", topic: "Benua Dunia", text: "Perhatikan fungsi ASEAN berikut!\nNegara-negara anggota ASEAN memiliki perbedaan sumber daya alam. Contohnya, Singapura minim sumber daya alam pertanian tetapi unggul di sektor jasa dan teknologi, sedangkan Indonesia kaya akan hasil bumi dan komoditas pertanian.\n\nBentuk kerja sama yang paling efektif untuk saling melengkapi kebutuhan antarnegara ASEAN dalam ilustrasi tersebut adalah...", options: { A: "Menutup diri dari perdagangan internasional agar produk lokal tidak bersaing.", B: "Melakukan kegiatan ekspor dan impor komoditas serta pertukaran teknologi dan sumber daya manusia.", C: "Membentuk aliansi militer untuk menyerang negara di luar kawasan Asia Tenggara.", D: "Melarang warga negara anggota ASEAN berkunjung ke negara tetangga." }, key: "B", ptsCorrect: 2.5, ptsWrong: 0 },
+  { no: 39, type: "single", topic: "Benua Dunia", text: "Perhatikan ilustrasi perdagangan internasional berikut!\nIndonesia mengekspor minyak kelapa sawit (CPO) dan kopi ke berbagai negara di Eropa dan Amerika, namun di sisi lain Indonesia mengimpor mesin-mesin industri berat dan alat kesehatan berteknologi tinggi dari Jerman dan Jepang.\n\nAnalisis alasan ekonomi yang mendasari Indonesia melakukan impor barang-barang tersebut adalah...", options: { A: "Indonesia tidak ingin memproduksi barang sendiri di dalam negeri agar terlihat kaya.", B: "Penguasaan teknologi pembuatan mesin berat di dalam negeri masih berkembang, sehingga impor diperlukan untuk mendukung pembangunan industri nasional.", C: "Harga barang impor selalu lebih murah dibandingkan dengan barang buatan perajin lokal di Indonesia.", D: "Pemerintah melarang pabrik lokal membuat mesin industri demi menjaga hubungan baik dengan negara luar." }, key: "B", ptsCorrect: 2.5, ptsWrong: 0 },
+  { no: 40, type: "single", topic: "Benua Dunia", text: "Perhatikan skenario hubungan antarnegara berikut!\nSebuah negara berkembang mengalami krisis pangan akibat gagal panen ekstrem karena perubahan iklim global. Negara tersebut kemudian meminta bantuan dan melakukan kerja sama perdagangan darurat dengan negara tetangga yang memiliki surplus pangan.\n\nPelajaran yang dapat disimpulkan mengenai pentingnya hubungan antarnegara di era globalisasi adalah…", options: { A: "Negara dapat hidup sepenuhnya terisolasi tanpa memerlukan bantuan dari negara lain dalam kondisi apa pun.", B: "Ketergantungan antarnegara adalah hal yang berbahaya dan harus dihindari dengan cara menutup batas wilayah.", C: "Hubungan dan kerja sama internasional sangat penting untuk saling menopang, mengatasi krisis kemanusiaan, serta menjaga stabilitas global.", D: "Krisis di suatu negara tidak akan pernah berdampak pada kestabilan ekonomi negara di kawasan lain." }, key: "C", ptsCorrect: 2.5, ptsWrong: 0 },
+  { no: 41, type: "multi", topic: "Organ Gerak", text: "Sistem gerak manusia bekerja melalui kerja sama yang harmonis antara tulang, sendi, dan otot. Manakah dari pernyataan berikut yang merupakan karakteristik dari otot polos? (Pilih 3 jawaban yang benar)", options: { A: "Bekerja di luar kesadaran kita (involunter)", B: "Berbentuk gelendong dengan satu inti sel di tengah", C: "Melekat pada rangka tubuh untuk menggerakkan anggota gerak", D: "Terdapat pada organ-organ dalam seperti lambung dan usus" }, key: ["A", "B", "D"], ptsCorrect: 3, ptsWrong: 1 },
+  { no: 42, type: "multi", topic: "Perjuangan RI", text: "Pada masa penjajahan bangsa Eropa hingga pendudukan Jepang, rakyat Indonesia mengalami berbagai bentuk penindasan yang berat. Manakah yang merupakan contoh kebijakan atau bentuk penindasan pada masa penjajahan Belanda dan Jepang? (Pilih 3 jawaban yang benar)", options: { A: "Penerapan sistem tanam paksa (Cultuurstelsel) oleh Van den Bosch", B: "Pengerahan tenaga kerja paksa tanpa upah (Romusha) oleh Jepang", C: "Pembentukan organisasi internasional PBB untuk membela buruh tani", D: "Kewajiban menyerahkan hasil bumi melalui pajak tanah (Landrente)" }, key: ["A", "B", "D"], ptsCorrect: 3, ptsWrong: 1 },
+  { no: 43, type: "multi", topic: "Perjuangan RI", text: "Menjelang dan setelah kemerdekaan Indonesia, para pemimpin bangsa berjuang melalui jalur diplomasi dengan menandatangani berbagai perjanjian internasional dengan Belanda. Manakah yang termasuk ke dalam rangkaian perjanjian diplomasi antara Indonesia dan Belanda? (Pilih 3 jawaban yang benar)", options: { A: "Perjanjian Linggarjati", B: "Perjanjian Renville", C: "Konferensi Meja Bundar (KMB)", D: "Deklarasi Bangkok" }, key: ["A", "B", "C"], ptsCorrect: 3, ptsWrong: 1 },
+  { no: 44, type: "multi", topic: "Benua Dunia", text: "Dunia memiliki berbagai bentang alam yang luas serta warisan arsitektur megah yang diakui sebagai keajaiban dunia. Manakah pasangan yang tepat antara Benua dan contoh Keajaiban Dunia / karakteristiknya? (Pilih 3 jawaban yang benar)", options: { A: "Asia — Candi Borobudur dan Tembok Besar Tiongkok", B: "Amerika — Patung Kristus Penebus di Brasil", C: "Australia — Benua terluas sekaligus terpadat di seluruh dunia", D: "Afrika — Gurun Sahara dan dilewati oleh garis khatulistiwa" }, key: ["A", "B", "D"], ptsCorrect: 3, ptsWrong: 1 },
+  { no: 45, type: "multi", topic: "Benua Dunia", text: "Globalisasi membuat hubungan antarnegara dan kegiatan perdagangan internasional semakin erat. Manakah pernyataan yang benar mengenai ekspor, impor, dan kerja sama ASEAN? (Pilih 3 jawaban yang benar)", options: { A: "Kegiatan mengirim atau menjual barang buatan dalam negeri ke luar negeri disebut ekspor.", B: "Negara yang mendatangkan barang dari luar negeri ke dalam negeri disebut importir.", C: "ASEAN didirikan berdasarkan Deklarasi Bangkok pada 8 Agustus 1967.", D: "Indonesia melarang segala bentuk hubungan dagang ekspor dan impor dengan negara tetangga." }, key: ["A", "B", "C"], ptsCorrect: 3, ptsWrong: 1 }
+];
+
+// ============================================================================
+// FUNGSI SINKRONISASI GOOGLE SHEETS (CLOUD DATABASE)
+// ============================================================================
+const STORAGE_KEY = "ASAS_IPAS_2026_RESULTS_V2";
+
+function getLocalResults() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+  catch (e) { return {}; }
+}
+
+function saveLocalResults(data) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+}
+
 async function syncResultToGoogleSheets(resultObj) {
   if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PASTE_URL")) return;
   try {
     await fetch(GOOGLE_SCRIPT_URL, {
       method: "POST",
-      mode: "no-cors", // Menghindari blokir CORS browser
+      mode: "no-cors",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(resultObj)
     });
@@ -16,34 +167,987 @@ async function syncResultToGoogleSheets(resultObj) {
   }
 }
 
-// Fungsi mengambil data terbaru seluruh siswa dari Google Sheets untuk Dasbor Guru
 async function fetchAllResultsFromSheets() {
   if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PASTE_URL")) return null;
   try {
     const response = await fetch(GOOGLE_SCRIPT_URL);
     const json = await response.json();
-    if (json.status === "success") {
-      // Ubah array menjadi object dengan key NISN agar cocok dengan format aplikasi
+    if (json.status === "success" && Array.isArray(json.data)) {
       const mapped = {};
       json.data.forEach(item => {
-        mapped[item.nisn] = item;
+        if (item.nisn) mapped[String(item.nisn)] = item;
       });
+      saveLocalResults(mapped);
       return mapped;
     }
   } catch (err) {
-    console.error("Gagal memuat data dari Google Sheets:", err);
+    console.error("Gagal menarik data dari Google Sheets:", err);
   }
   return null;
 }
 
-// Fungsi menghapus data di Google Sheets saat Guru klik Reset
 async function resetStudentInSheets(nisn = null) {
   if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.includes("PASTE_URL")) return;
   const payload = nisn ? { action: "delete", nisn: nisn } : { action: "deleteAll" };
-  await fetch(GOOGLE_SCRIPT_URL, {
-    method: "POST",
-    mode: "no-cors",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(payload)
-  });
+  try {
+    await fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+  } catch (err) {
+    console.error("Gagal menghapus data di Sheets:", err);
+  }
 }
+
+// ============================================================================
+// STATE UTAMA APLIKASI
+// ============================================================================
+let state = {
+  view: "login",
+  loginError: "",
+  selectedStudent: null,
+  biodataError: "",
+  currentQ: 0,
+  answers: {},
+  timeLeft: 3600,
+  startTime: null,
+  timerInterval: null,
+  submitReason: "",
+  lastScore: 0,
+  isSyncing: false,
+  teacherTab: "dashboard",
+  reviewNisn: "",
+  filterKelas: "ALL",
+  searchQuery: ""
+};
+
+// ============================================================================
+// DETEKSI PINDAH TAB / JENDELA (AUTO-SUBMIT)
+// ============================================================================
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && state.view === "exam") {
+    submitExam("Otomatis Dikumpulkan (Terdeteksi Berpindah Tab)");
+  }
+});
+
+window.addEventListener("blur", () => {
+  if (state.view === "exam") {
+    submitExam("Otomatis Dikumpulkan (Keluar dari Jendela Ujian)");
+  }
+});
+
+// ============================================================================
+// LOGIKA PENILAIAN & PENGUMPULAN
+// ============================================================================
+function isQuestionAnswered(q, ans) {
+  if (!ans) return false;
+  if (q.type === "single") return typeof ans === "string" && ans.length > 0;
+  if (q.type === "multi") return Array.isArray(ans) && ans.length > 0;
+  return false;
+}
+
+function calculateScore(answers) {
+  let total = 0;
+  let itemScores = {};
+  QUESTIONS.forEach(q => {
+    const ans = answers[q.no];
+    if (!isQuestionAnswered(q, ans)) {
+      itemScores[q.no] = 0;
+      return;
+    }
+    if (q.type === "single") {
+      const correct = ans === q.key;
+      const pts = correct ? q.ptsCorrect : q.ptsWrong;
+      itemScores[q.no] = pts;
+      total += pts;
+    } else if (q.type === "multi") {
+      const sortedAns = [...ans].sort().join(",");
+      const sortedKey = [...q.key].sort().join(",");
+      const correct = sortedAns === sortedKey;
+      const pts = correct ? q.ptsCorrect : q.ptsWrong;
+      itemScores[q.no] = pts;
+      total += pts;
+    }
+  });
+  return { total: Math.round(total * 10) / 10, itemScores };
+}
+
+async function submitExam(reason = "Selesai Dikerjakan") {
+  if (state.view !== "exam") return;
+  clearInterval(state.timerInterval);
+  state.timerInterval = null;
+
+  const endTime = Date.now();
+  const durationSeconds = Math.min(3600, Math.max(1, Math.round((endTime - state.startTime) / 1000)));
+  const { total, itemScores } = calculateScore(state.answers);
+
+  const resultRecord = {
+    nisn: state.selectedStudent.nisn,
+    nama: state.selectedStudent.nama,
+    kelas: state.selectedStudent.kelas,
+    score: total,
+    itemScores: itemScores,
+    answers: state.answers,
+    status: reason,
+    durationSeconds: durationSeconds,
+    submittedAt: new Date().toLocaleString("id-ID")
+  };
+
+  const results = getLocalResults();
+  results[state.selectedStudent.nisn] = resultRecord;
+  saveLocalResults(results);
+
+  state.lastScore = total;
+  state.submitReason = reason;
+  state.view = "finished";
+  state.isSyncing = true;
+  render();
+
+  await syncResultToGoogleSheets(resultRecord);
+  state.isSyncing = false;
+  render();
+}
+
+function startTimer() {
+  clearInterval(state.timerInterval);
+  state.timerInterval = setInterval(() => {
+    state.timeLeft--;
+    const timerEl = document.getElementById("exam-timer-display");
+    if (timerEl) {
+      timerEl.textContent = formatTime(state.timeLeft);
+      if (state.timeLeft <= 300) {
+        timerEl.classList.add("text-red-600", "animate-pulse");
+      }
+    }
+    if (state.timeLeft <= 0) {
+      submitExam("Otomatis Dikumpulkan (Waktu Habis)");
+    }
+  }, 1000);
+}
+
+function formatTime(sec) {
+  const m = Math.floor(Math.max(0, sec) / 60);
+  const s = Math.max(0, sec) % 60;
+  return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+function formatDurationReadable(sec) {
+  if (!sec && sec !== 0) return "-";
+  const m = Math.floor(sec / 60);
+  const s = sec % 60;
+  return `${m} mnt ${s} dtk`;
+}
+
+// ============================================================================
+// KOMPONEN TEMA ILUSTRASI SVG
+// ============================================================================
+function renderThemeBanner() {
+  return `
+    <div class="grid grid-cols-3 gap-2 sm:gap-4 mb-5">
+      <div class="bg-teal-50/90 border border-teal-200 rounded-xl p-2.5 flex items-center gap-2.5 shadow-sm">
+        <div class="w-9 h-9 rounded-lg bg-red-600 text-white flex items-center justify-center shrink-0 font-bold text-xs shadow">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9"/></svg>
+        </div>
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold text-teal-900 truncate">Perjuangan RI</p>
+          <p class="text-[10px] text-teal-700 truncate">Sejarah Kemerdekaan</p>
+        </div>
+      </div>
+      <div class="bg-teal-50/90 border border-teal-200 rounded-xl p-2.5 flex items-center gap-2.5 shadow-sm">
+        <div class="w-9 h-9 rounded-lg bg-teal-600 text-white flex items-center justify-center shrink-0 shadow">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3.6 9h16.8M3.6 15h16.8M12 3a14.5 14.5 0 000 18 14.5 14.5 0 000-18"/></svg>
+        </div>
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold text-teal-900 truncate">Benua Dunia</p>
+          <p class="text-[10px] text-teal-700 truncate">Geografi & ASEAN</p>
+        </div>
+      </div>
+      <div class="bg-teal-50/90 border border-teal-200 rounded-xl p-2.5 flex items-center gap-2.5 shadow-sm">
+        <div class="w-9 h-9 rounded-lg bg-amber-500 text-white flex items-center justify-center shrink-0 shadow">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        </div>
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold text-teal-900 truncate">Organ Gerak</p>
+          <p class="text-[10px] text-teal-700 truncate">Tulang, Sendi & Otot</p>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// HALAMAN 1: LOGIN
+// ============================================================================
+function renderLogin() {
+  return `
+    <div class="min-h-screen flex items-center justify-center p-4">
+      <div class="w-full max-w-lg bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-teal-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-teal-700 via-teal-600 to-emerald-600 p-6 text-white text-center relative">
+          <div class="inline-flex items-center gap-2 bg-white/15 px-3 py-1 rounded-full text-xs font-semibold tracking-wide mb-2">
+            <span>ASESMEN SUMATIF AKHIR SEMESTER 1</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">UJIAN IPAS KELAS 6</h1>
+          <p class="text-teal-100 text-xs sm:text-sm mt-1">Organ Gerak Manusia • Perjuangan Kemerdekaan RI • Benua di Dunia</p>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          ${renderThemeBanner()}
+
+          ${state.loginError ? `
+            <div class="mb-4 p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
+              <span>⚠️ ${state.loginError}</span>
+            </div>
+          ` : ""}
+
+          <form onsubmit="handleLogin(event)" class="space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-teal-900 mb-1.5">Username</label>
+              <input id="login-user" type="text" required autocomplete="off" placeholder="Masukkan username..."
+                class="w-full px-4 py-3 rounded-xl border border-teal-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none text-sm font-semibold text-slate-800 bg-teal-50/30" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-teal-900 mb-1.5">Password</label>
+              <input id="login-pass" type="password" required placeholder="Masukkan password..."
+                class="w-full px-4 py-3 rounded-xl border border-teal-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none text-sm font-semibold text-slate-800 bg-teal-50/30" />
+            </div>
+
+            <div class="bg-teal-50 border border-teal-200 rounded-xl p-3 text-xs text-teal-800 flex items-center justify-between">
+              <span class="font-medium">Info Login Siswa:</span>
+              <span>User: <strong class="font-bold">ASAS_IPAS</strong> | Pass: <strong class="font-bold">2026</strong></span>
+            </div>
+
+            <button type="submit"
+              class="w-full py-3.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold text-sm shadow-lg shadow-teal-600/30 transition transform active:scale-[0.99]">
+              MASUK APLIKASI UJIAN →
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+async function handleLogin(e) {
+  e.preventDefault();
+  const u = document.getElementById("login-user").value.trim();
+  const p = document.getElementById("login-pass").value.trim();
+
+  if (u === "ASAS_IPAS" && p === "2026") {
+    state.loginError = "";
+    state.selectedStudent = null;
+    state.biodataError = "";
+    state.view = "biodata";
+    render();
+    fetchAllResultsFromSheets();
+  } else if (u === "ADMIN_GURU" && p === "Arwana24") {
+    state.loginError = "";
+    state.teacherTab = "dashboard";
+    state.view = "teacher";
+    state.isSyncing = true;
+    render();
+    await fetchAllResultsFromSheets();
+    state.isSyncing = false;
+    render();
+  } else {
+    state.loginError = "Username atau Password tidak sesuai. Silakan periksa kembali!";
+    render();
+  }
+}
+
+// ============================================================================
+// HALAMAN 2: BIODATA SISWA
+// ============================================================================
+function renderBiodata() {
+  const optionsHtml = STUDENTS_DATA.map(s =>
+    `<option value="${s.nisn}" ${state.selectedStudent?.nisn === s.nisn ? "selected" : ""}>${s.no}. ${s.nama} (${s.kelas})</option>`
+  ).join("");
+
+  return `
+    <div class="min-h-screen flex items-center justify-center p-4">
+      <div class="w-full max-w-xl bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-teal-100 overflow-hidden">
+        <div class="bg-gradient-to-r from-teal-700 to-emerald-600 p-6 text-white flex items-center justify-between">
+          <div>
+            <span class="text-xs uppercase tracking-wider text-teal-100 font-semibold">Langkah 1 dari 2</span>
+            <h2 class="text-xl sm:text-2xl font-extrabold">Identitas Peserta Ujian</h2>
+          </div>
+          <button onclick="logout()" class="text-xs bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-lg font-semibold transition">Keluar</button>
+        </div>
+
+        <div class="p-6 sm:p-8 space-y-5">
+          ${renderThemeBanner()}
+
+          ${state.biodataError ? `
+            <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold">
+              ⚠️ ${state.biodataError}
+            </div>
+          ` : ""}
+
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-teal-900 mb-1.5">Nama Lengkap Siswa</label>
+            <select id="select-student" onchange="handleSelectStudent(this.value)"
+              class="w-full px-4 py-3 rounded-xl border border-teal-200 focus:border-teal-600 focus:ring-2 focus:ring-teal-200 outline-none text-sm font-semibold text-slate-800 bg-white">
+              <option value="">-- Pilih Nama Anda --</option>
+              ${optionsHtml}
+            </select>
+          </div>
+
+          <div class="grid grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-teal-900 mb-1.5">Kelas</label>
+              <input type="text" readonly value="${state.selectedStudent ? state.selectedStudent.kelas : "-"}"
+                class="w-full px-4 py-3 rounded-xl border border-teal-100 bg-teal-50/70 text-sm font-bold text-teal-900" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase tracking-wider text-teal-900 mb-1.5">NISN</label>
+              <input type="text" readonly value="${state.selectedStudent ? state.selectedStudent.nisn : "-"}"
+                class="w-full px-4 py-3 rounded-xl border border-teal-100 bg-teal-50/70 text-sm font-bold text-teal-900" />
+            </div>
+          </div>
+
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 text-xs text-amber-900 space-y-1.5">
+            <p class="font-bold text-amber-800 flex items-center gap-1.5">📌 Tata Tertib Pengerjaan Ujian:</p>
+            <ul class="list-disc list-inside space-y-1 text-amber-800">
+              <li>Jumlah soal sebanyak <strong>45 soal</strong> dengan waktu pengerjaan <strong>60 menit</strong>.</li>
+              <li>Nomor 1–40 pilihan ganda (1 jawaban), Nomor 41–45 pilihan ganda kompleks (pilih <strong>3 jawaban</strong>).</li>
+              <li><strong>Dilarang membuka tab atau aplikasi lain!</strong> Jika berpindah tab, jawaban akan <strong>dikumpulkan secara otomatis</strong>.</li>
+            </ul>
+          </div>
+
+          <button onclick="startExam()"
+            class="w-full py-3.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-700 hover:to-emerald-700 text-white font-bold text-sm shadow-lg shadow-teal-600/30 transition">
+            MULAI MENGERJAKAN SOAL ▶
+          </button>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function handleSelectStudent(nisn) {
+  state.biodataError = "";
+  state.selectedStudent = STUDENTS_DATA.find(s => s.nisn === nisn) || null;
+  render();
+}
+
+async function startExam() {
+  if (!state.selectedStudent) {
+    state.biodataError = "Silakan pilih Nama Siswa terlebih dahulu!";
+    render();
+    return;
+  }
+
+  await fetchAllResultsFromSheets();
+  const existing = getLocalResults()[state.selectedStudent.nisn];
+  if (existing) {
+    state.biodataError = `Siswa atas nama ${state.selectedStudent.nama} sudah menyelesaikan ujian (Nilai: ${existing.score}). Hubungi guru jika perlu reset.`;
+    render();
+    return;
+  }
+
+  state.currentQ = 0;
+  state.answers = {};
+  state.timeLeft = 3600;
+  state.startTime = Date.now();
+  state.view = "exam";
+  render();
+  startTimer();
+}
+
+// ============================================================================
+// HALAMAN 3: PENGERJAAN SOAL (1 SOAL PER LAYAR, NAVIGASI KIRI VERTIKAL, TIMER TENGAH ATAS)
+// ============================================================================
+function renderExam() {
+  const q = QUESTIONS[state.currentQ];
+  const currentAns = state.answers[q.no];
+  const answeredCount = QUESTIONS.filter(item => isQuestionAnswered(item, state.answers[item.no])).length;
+
+  const navButtonsHtml = QUESTIONS.map((item, idx) => {
+    const answered = isQuestionAnswered(item, state.answers[item.no]);
+    const isActive = idx === state.currentQ;
+    const baseColor = answered
+      ? "bg-emerald-500 text-white border-emerald-600 hover:bg-emerald-600"
+      : "bg-red-500 text-white border-red-600 hover:bg-red-600";
+    const activeRing = isActive ? "ring-4 ring-teal-900 scale-105 z-10" : "opacity-90";
+
+    return `
+      <button onclick="goToQuestion(${idx})"
+        class="w-full py-2 px-2.5 rounded-lg border font-bold text-xs flex items-center justify-between transition ${baseColor} ${activeRing}">
+        <span>Soal ${item.no}</span>
+        <span class="text-[10px] uppercase px-1.5 py-0.5 rounded bg-black/20">${answered ? "Sudah" : "Belum"}</span>
+      </button>
+    `;
+  }).join("");
+
+  const optionsHtml = Object.entries(q.options).map(([key, val]) => {
+    const isSelected = q.type === "single"
+      ? currentAns === key
+      : Array.isArray(currentAns) && currentAns.includes(key);
+
+    return `
+      <button onclick="selectAnswer('${key}')"
+        class="w-full text-left p-4 rounded-2xl border-2 transition flex items-start gap-3.5 ${
+          isSelected
+            ? "border-teal-600 bg-teal-50/90 shadow-md"
+            : "border-slate-200 hover:border-teal-300 bg-white hover:bg-teal-50/30"
+        }">
+        <span class="w-8 h-8 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 transition ${
+          isSelected ? "bg-teal-600 text-white" : "bg-slate-100 text-slate-700"
+        }">
+          ${q.type === "multi" ? (isSelected ? "✓" : key) : key}
+        </span>
+        <span class="text-sm sm:text-base font-medium text-slate-800 pt-1 leading-relaxed">${val}</span>
+      </button>
+    `;
+  }).join("");
+
+  return `
+    <div class="min-h-screen flex flex-col">
+      <header class="bg-white/95 backdrop-blur-md border-b border-teal-200 px-4 py-3 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-7xl mx-auto grid grid-cols-3 items-center gap-2">
+          <div class="min-w-0">
+            <p class="text-xs sm:text-sm font-extrabold text-teal-950 truncate">${state.selectedStudent.nama}</p>
+            <p class="text-[11px] font-semibold text-teal-700">Kelas ${state.selectedStudent.kelas} • NISN: ${state.selectedStudent.nisn}</p>
+          </div>
+
+          <div class="flex flex-col items-center justify-center">
+            <span class="text-[10px] font-bold uppercase tracking-widest text-teal-700">Sisa Waktu</span>
+            <div id="exam-timer-display"
+              class="px-4 py-1 rounded-xl bg-teal-900 text-white font-mono text-lg sm:text-2xl font-extrabold tracking-wider shadow-inner">
+              ${formatTime(state.timeLeft)}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-end gap-2">
+            <span class="hidden sm:inline-block text-xs font-bold text-teal-800 bg-teal-100 px-3 py-1.5 rounded-lg">
+              Terjawab: ${answeredCount}/45
+            </span>
+            <button onclick="confirmSubmitExam()"
+              class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow transition">
+              Kumpulkan
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <div class="flex-1 max-w-7xl w-full mx-auto p-3 sm:p-5 flex gap-4 sm:gap-6 items-start">
+        <aside class="w-28 sm:w-44 shrink-0 bg-white/95 backdrop-blur rounded-2xl shadow-lg border border-teal-100 p-2.5 sm:p-3 sticky top-20 max-h-[calc(100vh-6rem)] flex flex-col">
+          <div class="pb-2 mb-2 border-b border-teal-100 text-center">
+            <p class="text-[11px] font-extrabold uppercase text-teal-900">Progress Soal</p>
+            <div class="flex justify-center gap-2 mt-1 text-[10px] font-semibold">
+              <span class="flex items-center gap-1 text-emerald-700"><i class="w-2 h-2 rounded-full bg-emerald-500 inline-block"></i>Sudah</span>
+              <span class="flex items-center gap-1 text-red-600"><i class="w-2 h-2 rounded-full bg-red-500 inline-block"></i>Belum</span>
+            </div>
+          </div>
+          <div class="overflow-y-auto space-y-1.5 pr-1 flex-1">
+            ${navButtonsHtml}
+          </div>
+        </aside>
+
+        <main class="flex-1 bg-white/95 backdrop-blur rounded-3xl shadow-xl border border-teal-100 p-5 sm:p-8">
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-4 mb-5 border-b border-teal-100">
+            <div class="flex items-center gap-2.5">
+              <span class="px-3.5 py-1.5 rounded-xl bg-teal-700 text-white font-extrabold text-sm">
+                Soal No. ${q.no} dari 45
+              </span>
+              <span class="px-3 py-1 rounded-lg bg-teal-50 text-teal-800 border border-teal-200 text-xs font-bold">
+                Tema: ${q.topic}
+              </span>
+            </div>
+            <span class="text-xs font-bold ${q.type === "multi" ? "text-amber-700 bg-amber-50 border-amber-200" : "text-slate-600 bg-slate-100 border-slate-200"} px-3 py-1 rounded-lg border">
+              ${q.type === "multi" ? "Pilihan Ganda Kompleks (Pilih 3 Jawaban)" : "Pilihan Ganda (Pilih 1 Jawaban)"}
+            </span>
+          </div>
+
+          <div class="text-base sm:text-lg font-semibold text-slate-900 leading-relaxed whitespace-pre-line mb-6">
+            ${q.text}
+          </div>
+
+          <div class="space-y-3 mb-8">
+            ${optionsHtml}
+          </div>
+
+          <div class="flex items-center justify-between pt-4 border-t border-teal-100">
+            <button onclick="prevQuestion()" ${state.currentQ === 0 ? "disabled" : ""}
+              class="px-4 py-2.5 rounded-xl font-bold text-xs sm:text-sm border border-teal-200 text-teal-800 hover:bg-teal-50 disabled:opacity-40 disabled:pointer-events-none transition">
+              ← Sebelumnya
+            </button>
+
+            ${state.currentQ < QUESTIONS.length - 1 ? `
+              <button onclick="nextQuestion()"
+                class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-teal-600 hover:bg-teal-700 text-white shadow transition">
+                Selanjutnya →
+              </button>
+            ` : `
+              <button onclick="confirmSubmitExam()"
+                class="px-5 py-2.5 rounded-xl font-bold text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white shadow transition">
+                Selesai & Kumpulkan ✓
+              </button>
+            `}
+          </div>
+        </main>
+      </div>
+    </div>
+  `;
+}
+
+function goToQuestion(idx) {
+  state.currentQ = idx;
+  render();
+}
+
+function prevQuestion() {
+  if (state.currentQ > 0) {
+    state.currentQ--;
+    render();
+  }
+}
+
+function nextQuestion() {
+  if (state.currentQ < QUESTIONS.length - 1) {
+    state.currentQ++;
+    render();
+  }
+}
+
+function selectAnswer(optionKey) {
+  const q = QUESTIONS[state.currentQ];
+  if (q.type === "single") {
+    state.answers[q.no] = optionKey;
+  } else {
+    let arr = Array.isArray(state.answers[q.no]) ? [...state.answers[q.no]] : [];
+    if (arr.includes(optionKey)) {
+      arr = arr.filter(k => k !== optionKey);
+    } else {
+      if (arr.length >= 3) arr.shift();
+      arr.push(optionKey);
+    }
+    state.answers[q.no] = arr;
+  }
+  render();
+}
+
+function confirmSubmitExam() {
+  const answeredCount = QUESTIONS.filter(item => isQuestionAnswered(item, state.answers[item.no])).length;
+  const unanswered = 45 - answeredCount;
+  const msg = unanswered > 0
+    ? `Masih ada ${unanswered} soal yang belum dijawab. Apakah Anda yakin ingin mengumpulkan jawaban sekarang?`
+    : "Semua soal sudah dijawab. Kumpulkan jawaban Anda sekarang?";
+  if (confirm(msg)) {
+    submitExam("Selesai Dikerjakan");
+  }
+}
+
+// ============================================================================
+// HALAMAN 4: SELESAI UJIAN
+// ============================================================================
+function renderFinished() {
+  return `
+    <div class="min-h-screen flex items-center justify-center p-4">
+      <div class="w-full max-w-md bg-white/95 backdrop-blur-md rounded-3xl shadow-2xl border border-teal-100 p-8 text-center">
+        <div class="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 text-3xl font-bold">
+          ✓
+        </div>
+        <h2 class="text-2xl font-extrabold text-teal-950">Jawaban Terkumpul!</h2>
+        <p class="text-xs font-semibold text-teal-700 mt-1">${state.submitReason}</p>
+
+        <div class="my-4">
+          ${state.isSyncing
+            ? `<span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold">⏳ Mengirim hasil ke Google Sheets...</span>`
+            : `<span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">☁️ Tersimpan di Google Sheets Guru</span>`
+          }
+        </div>
+
+        <div class="my-5 p-5 rounded-2xl bg-teal-50 border border-teal-200 space-y-2">
+          <p class="text-sm font-bold text-teal-900">${state.selectedStudent.nama}</p>
+          <p class="text-xs text-teal-700">Kelas ${state.selectedStudent.kelas} • NISN: ${state.selectedStudent.nisn}</p>
+          <div class="pt-3 border-t border-teal-200/70">
+            <span class="text-xs uppercase tracking-wider font-bold text-teal-700">Nilai Akhir ASAS 1 IPAS</span>
+            <p class="text-4xl font-extrabold text-teal-900 mt-1">${state.lastScore}</p>
+          </div>
+        </div>
+
+        <button onclick="logout()"
+          class="w-full py-3 rounded-xl bg-teal-700 hover:bg-teal-800 text-white font-bold text-sm transition">
+          Kembali ke Halaman Login
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+// ============================================================================
+// HALAMAN 5: DASBOR GURU
+// ============================================================================
+function renderTeacher() {
+  const results = getLocalResults();
+  const completedList = Object.values(results);
+  const scores = completedList.map(r => r.score);
+
+  const avgScore = scores.length ? (scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(2) : "0";
+  const maxScore = scores.length ? Math.max(...scores) : 0;
+  const minScore = scores.length ? Math.min(...scores) : 0;
+  const avgDuration = completedList.length
+    ? Math.round(completedList.reduce((a, b) => a + (b.durationSeconds || 0), 0) / completedList.length)
+    : 0;
+
+  return `
+    <div class="min-h-screen flex flex-col md:flex-row">
+      <aside class="w-full md:w-64 bg-teal-950 text-white flex flex-col shrink-0 shadow-2xl">
+        <div class="p-5 border-b border-teal-800">
+          <span class="text-[10px] uppercase tracking-widest text-teal-300 font-bold">Panel Administrator</span>
+          <h1 class="text-lg font-extrabold tracking-tight mt-0.5">GURU ASAS IPAS</h1>
+          <p class="text-xs text-teal-300 mt-0.5">Kelas 6A & 6B • Cloud Sheets</p>
+        </div>
+
+        <nav class="flex-1 p-3 space-y-1.5">
+          <button onclick="switchTeacherTab('dashboard')"
+            class="w-full text-left px-4 py-3 rounded-xl text-sm font-bold flex items-center gap-3 transition ${
+              state.teacherTab === "dashboard" ? "bg-teal-600 text-white shadow" : "text-teal-200 hover:bg-teal-900"
+            }">
+            <span>📊</span> Dashboard & Rekap
+          </button>
+
+          <button onclick="switchTeacherTab('review')"
+            class="w-full text-left px-4 py-3 rounded-xl text-sm font-bold flex items-center gap-3 transition ${
+              state.teacherTab === "review" ? "bg-teal-600 text-white shadow" : "text-teal-200 hover:bg-teal-900"
+            }">
+            <span>🔍</span> Review Jawaban Siswa
+          </button>
+
+          <button onclick="exportToExcel()"
+            class="w-full text-left px-4 py-3 rounded-xl text-sm font-bold flex items-center gap-3 text-emerald-300 hover:bg-teal-900 transition">
+            <span>📥</span> Download Excel (.xlsx)
+          </button>
+
+          <button onclick="resetAllStudents()"
+            class="w-full text-left px-4 py-3 rounded-xl text-sm font-bold flex items-center gap-3 text-red-300 hover:bg-red-950/60 transition">
+            <span>🗑️</span> Reset Semua Data
+          </button>
+        </nav>
+
+        <div class="p-4 border-t border-teal-800">
+          <button onclick="logout()"
+            class="w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-white transition">
+            Keluar (Logout)
+          </button>
+        </div>
+      </aside>
+
+      <main class="flex-1 p-4 sm:p-8 overflow-y-auto">
+        <div class="max-w-6xl mx-auto">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-6 bg-white/95 p-4 rounded-2xl border border-teal-100 shadow-sm">
+            <div>
+              <h2 class="text-lg sm:text-xl font-extrabold text-teal-950">Monitoring & Rekapitulasi Nilai IPAS</h2>
+              <p class="text-xs text-teal-700">Terhubung ke Google Sheets secara otomatis</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button onclick="refreshFromGoogleSheets()"
+                class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs flex items-center gap-2 shadow transition">
+                <span>${state.isSyncing ? "⏳ Menyinkronkan..." : "🔄 Sinkronkan Data Sheets"}</span>
+              </button>
+              <button onclick="exportToExcel()"
+                class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition">
+                📥 Export Excel
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 mb-6">
+            <div class="bg-white/95 rounded-2xl p-4 shadow border border-teal-100">
+              <p class="text-[11px] font-bold uppercase text-teal-700">Sudah Mengerjakan</p>
+              <p class="text-2xl font-extrabold text-teal-950 mt-1">${completedList.length} <span class="text-xs font-semibold text-slate-500">/ 49 Siswa</span></p>
+            </div>
+            <div class="bg-white/95 rounded-2xl p-4 shadow border border-teal-100">
+              <p class="text-[11px] font-bold uppercase text-teal-700">Rata-Rata Nilai</p>
+              <p class="text-2xl font-extrabold text-teal-700 mt-1">${avgScore}</p>
+            </div>
+            <div class="bg-white/95 rounded-2xl p-4 shadow border border-teal-100">
+              <p class="text-[11px] font-bold uppercase text-emerald-700">Nilai Tertinggi</p>
+              <p class="text-2xl font-extrabold text-emerald-600 mt-1">${maxScore}</p>
+            </div>
+            <div class="bg-white/95 rounded-2xl p-4 shadow border border-teal-100">
+              <p class="text-[11px] font-bold uppercase text-red-600">Nilai Terendah</p>
+              <p class="text-2xl font-extrabold text-red-600 mt-1">${minScore}</p>
+            </div>
+            <div class="bg-white/95 rounded-2xl p-4 shadow border border-teal-100 col-span-2 lg:col-span-1">
+              <p class="text-[11px] font-bold uppercase text-amber-700">Rata-Rata Waktu</p>
+              <p class="text-xl font-extrabold text-slate-800 mt-1">${formatDurationReadable(avgDuration)}</p>
+            </div>
+          </div>
+
+          ${state.teacherTab === "dashboard" ? renderTeacherDashboardTable(results) : renderTeacherReviewPanel(results)}
+        </div>
+      </main>
+    </div>
+  `;
+}
+
+function renderTeacherDashboardTable(results) {
+  const filtered = STUDENTS_DATA.filter(s => {
+    const matchClass = state.filterKelas === "ALL" || s.kelas === state.filterKelas;
+    const matchQuery = s.nama.toLowerCase().includes(state.searchQuery.toLowerCase()) || s.nisn.includes(state.searchQuery);
+    return matchClass && matchQuery;
+  });
+
+  const rowsHtml = filtered.map(s => {
+    const res = results[s.nisn];
+    return `
+      <tr class="border-b border-slate-100 hover:bg-teal-50/40 transition">
+        <td class="py-3 px-4 text-xs font-bold text-slate-500">${s.no}</td>
+        <td class="py-3 px-4">
+          <p class="text-xs sm:text-sm font-bold text-slate-900">${s.nama}</p>
+          <p class="text-[11px] text-slate-500">NISN: ${s.nisn}</p>
+        </td>
+        <td class="py-3 px-4 text-xs font-bold text-teal-800">${s.kelas}</td>
+        <td class="py-3 px-4">
+          ${res
+            ? `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800">${res.status}</span>`
+            : `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-600">Belum Mengerjakan</span>`
+          }
+        </td>
+        <td class="py-3 px-4 text-xs font-semibold text-slate-700">${res ? formatDurationReadable(res.durationSeconds) : "-"}</td>
+        <td class="py-3 px-4 text-sm font-extrabold ${res ? "text-teal-900" : "text-slate-400"}">${res ? res.score : "-"}</td>
+        <td class="py-3 px-4 text-right space-x-1.5 whitespace-nowrap">
+          ${res ? `
+            <button onclick="openReviewFor('${s.nisn}')"
+              class="px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">
+              Review
+            </button>
+            <button onclick="resetSingleStudent('${s.nisn}', '${s.nama}')"
+              class="px-2.5 py-1.5 rounded-lg bg-red-100 hover:bg-red-200 text-red-700 text-xs font-bold transition">
+              Reset
+            </button>
+          ` : `<span class="text-xs text-slate-400">-</span>`}
+        </td>
+      </tr>
+    `;
+  }).join("");
+
+  return `
+    <div class="bg-white/95 rounded-3xl shadow-xl border border-teal-100 overflow-hidden">
+      <div class="p-5 border-b border-teal-100 flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-teal-950">Status & Rekap Nilai Siswa</h3>
+          <p class="text-xs text-slate-500">Daftar lengkap 49 peserta didik Kelas 6A dan 6B</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input type="text" value="${state.searchQuery}" oninput="updateSearch(this.value)" placeholder="Cari nama / NISN..."
+            class="px-3 py-2 rounded-xl border border-teal-200 text-xs font-semibold outline-none focus:border-teal-600" />
+          <select onchange="updateFilterKelas(this.value)"
+            class="px-3 py-2 rounded-xl border border-teal-200 text-xs font-bold text-teal-900 outline-none bg-teal-50/50">
+            <option value="ALL" ${state.filterKelas === "ALL" ? "selected" : ""}>Semua Kelas</option>
+            <option value="6A" ${state.filterKelas === "6A" ? "selected" : ""}>Kelas 6A</option>
+            <option value="6B" ${state.filterKelas === "6B" ? "selected" : ""}>Kelas 6B</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-teal-50/80 border-b border-teal-100 text-[11px] font-extrabold uppercase text-teal-900">
+              <th class="py-3 px-4">No</th>
+              <th class="py-3 px-4">Nama Siswa & NISN</th>
+              <th class="py-3 px-4">Kelas</th>
+              <th class="py-3 px-4">Status Pengerjaan</th>
+              <th class="py-3 px-4">Waktu</th>
+              <th class="py-3 px-4">Nilai</th>
+              <th class="py-3 px-4 text-right">Aksi</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHtml}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function renderTeacherReviewPanel(results) {
+  const completedStudents = STUDENTS_DATA.filter(s => results[s.nisn]);
+  if (!state.reviewNisn && completedStudents.length > 0) {
+    state.reviewNisn = completedStudents[0].nisn;
+  }
+
+  const activeResult = results[state.reviewNisn];
+  const studentOptions = completedStudents.map(s =>
+    `<option value="${s.nisn}" ${state.reviewNisn === s.nisn ? "selected" : ""}>${s.nama} (${s.kelas}) — Nilai: ${results[s.nisn].score}</option>`
+  ).join("");
+
+  const reviewItemsHtml = activeResult ? QUESTIONS.map(q => {
+    const userAns = activeResult.answers[q.no];
+    const pts = activeResult.itemScores[q.no] ?? 0;
+    const isCorrect = pts === q.ptsCorrect;
+    const userAnsText = Array.isArray(userAns) ? (userAns.length ? userAns.join(", ") : "Tidak Dijawab") : (userAns || "Tidak Dijawab");
+    const keyText = Array.isArray(q.key) ? q.key.join(", ") : q.key;
+
+    return `
+      <div class="p-4 rounded-2xl border ${isCorrect ? "border-emerald-200 bg-emerald-50/40" : "border-red-200 bg-red-50/40"}">
+        <div class="flex items-center justify-between gap-2 mb-2">
+          <span class="text-xs font-extrabold px-2.5 py-1 rounded-lg ${isCorrect ? "bg-emerald-600 text-white" : "bg-red-600 text-white"}">
+            Soal No. ${q.no} (${isCorrect ? "Benar" : "Salah"} • +${pts} Poin)
+          </span>
+          <span class="text-[11px] font-bold text-slate-500">${q.topic}</span>
+        </div>
+        <p class="text-xs sm:text-sm font-semibold text-slate-800 whitespace-pre-line mb-2">${q.text}</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+          <div class="p-2 rounded-lg bg-white border border-slate-200">
+            <span class="text-slate-500 font-semibold">Jawaban Siswa:</span>
+            <strong class="${isCorrect ? "text-emerald-700" : "text-red-700"} ml-1">${userAnsText}</strong>
+          </div>
+          <div class="p-2 rounded-lg bg-white border border-slate-200">
+            <span class="text-slate-500 font-semibold">Kunci Jawaban:</span>
+            <strong class="text-teal-800 ml-1">${keyText}</strong>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join("") : "";
+
+  return `
+    <div class="bg-white/95 rounded-3xl shadow-xl border border-teal-100 p-5 sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-5 border-b border-teal-100">
+        <div>
+          <h3 class="text-lg font-extrabold text-teal-950">Review Jawaban Siswa Per Nomor Soal</h3>
+          <p class="text-xs text-slate-500">Pilih siswa yang telah menyelesaikan ujian untuk memeriksa rincian jawaban</p>
+        </div>
+        ${completedStudents.length > 0 ? `
+          <select onchange="changeReviewStudent(this.value)"
+            class="px-4 py-2.5 rounded-xl border border-teal-200 text-xs sm:text-sm font-bold text-teal-900 bg-teal-50/50 outline-none">
+            ${studentOptions}
+          </select>
+        ` : ""}
+      </div>
+
+      ${completedStudents.length === 0 ? `
+        <div class="py-12 text-center text-slate-500 text-sm font-semibold">
+          Belum ada siswa yang menyelesaikan ujian.
+        </div>
+      ` : `
+        <div class="space-y-3">
+          ${reviewItemsHtml}
+        </div>
+      `}
+    </div>
+  `;
+}
+
+async function refreshFromGoogleSheets() {
+  state.isSyncing = true;
+  render();
+  await fetchAllResultsFromSheets();
+  state.isSyncing = false;
+  render();
+}
+
+function switchTeacherTab(tab) {
+  state.teacherTab = tab;
+  render();
+}
+
+function updateSearch(val) {
+  state.searchQuery = val;
+  render();
+}
+
+function updateFilterKelas(val) {
+  state.filterKelas = val;
+  render();
+}
+
+function openReviewFor(nisn) {
+  state.reviewNisn = nisn;
+  state.teacherTab = "review";
+  render();
+}
+
+function changeReviewStudent(nisn) {
+  state.reviewNisn = nisn;
+  render();
+}
+
+async function resetSingleStudent(nisn, nama) {
+  if (confirm(`Yakin ingin mereset/menghapus data pengerjaan siswa "${nama}"? Siswa akan dapat mengerjakan ulang.`)) {
+    const results = getLocalResults();
+    delete results[nisn];
+    saveLocalResults(results);
+    if (state.reviewNisn === nisn) state.reviewNisn = "";
+    state.isSyncing = true;
+    render();
+    await resetStudentInSheets(nisn);
+    state.isSyncing = false;
+    render();
+  }
+}
+
+async function resetAllStudents() {
+  if (confirm("PERINGATAN: Semua data nilai dan jawaban seluruh siswa akan dihapus permanen (termasuk di Google Sheets). Lanjutkan?")) {
+    localStorage.removeItem(STORAGE_KEY);
+    state.reviewNisn = "";
+    state.isSyncing = true;
+    render();
+    await resetStudentInSheets(null);
+    state.isSyncing = false;
+    render();
+  }
+}
+
+function exportToExcel() {
+  const results = getLocalResults();
+  const completedStudents = STUDENTS_DATA.filter(s => results[s.nisn]);
+
+  if (completedStudents.length === 0) {
+    alert("Belum ada siswa yang selesai mengerjakan untuk diunduh.");
+    return;
+  }
+
+  const rows = completedStudents.map((s, index) => {
+    const r = results[s.nisn];
+    const rowObj = {
+      "No": index + 1,
+      "NISN": s.nisn,
+      "Nama Siswa": s.nama,
+      "Kelas": s.kelas,
+      "Nilai Akhir": r.score,
+      "Status Pengerjaan": r.status,
+      "Waktu Pengerjaan": formatDurationReadable(r.durationSeconds),
+      "Waktu Submit": r.submittedAt
+    };
+    QUESTIONS.forEach(q => {
+      const ans = r.answers[q.no];
+      rowObj[`No.${q.no}`] = Array.isArray(ans) ? ans.join(",") : (ans || "-");
+    });
+    return rowObj;
+  });
+
+  const worksheet = XLSX.utils.json_to_sheet(rows);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Rekap Nilai ASAS IPAS");
+  XLSX.writeFile(workbook, "Rekap_Nilai_ASAS_1_IPAS_Kelas6.xlsx");
+}
+
+function logout() {
+  clearInterval(state.timerInterval);
+  state.timerInterval = null;
+  state.view = "login";
+  state.selectedStudent = null;
+  state.loginError = "";
+  render();
+}
+
+function render() {
+  const app = document.getElementById("app");
+  if (state.view === "login") app.innerHTML = renderLogin();
+  else if (state.view === "biodata") app.innerHTML = renderBiodata();
+  else if (state.view === "exam") app.innerHTML = renderExam();
+  else if (state.view === "finished") app.innerHTML = renderFinished();
+  else if (state.view === "teacher") app.innerHTML = renderTeacher();
+}
+
+render();
+</script>
+</body>
+</html>
